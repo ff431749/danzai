@@ -1,0 +1,135 @@
+:root {
+  color-scheme: light;
+  --cream: #fff8ef;
+  --cream-deep: #fff0e2;
+  --ink: #5a4545;
+  --ink-soft: #8d7777;
+  --ink-faint: #b6a3a3;
+  --pink: #ff9eaa;
+  --pink-deep: #f47b92;
+  --peach: #ffc2a1;
+  --butter: #ffe08a;
+  --sky: #a9d9f5;
+  --mint: #b8e6cf;
+  --lavender: #cbbff5;
+  --glass: rgba(255, 255, 255, 0.64);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --shadow-soft: 0 28px 70px -40px rgba(190, 116, 108, 0.55);
+  --shadow-pill: 0 18px 36px -14px rgba(244, 123, 146, 0.6);
+  --font-display: 'YouYuan', 'Yuanti SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-body: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pink-deep);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--pink);
+  color: #fff;
+}
+
+.dialog-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: transform 0.28s var(--ease-out-soft), box-shadow 0.28s, background 0.28s, opacity 0.28s;
+}
+
+.dialog-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.dialog-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.dialog-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.dialog-btn-ghost {
+  background: rgba(90, 69, 69, 0.07);
+  color: var(--ink-soft);
+}
+
+.dialog-btn-ghost:hover:not(:disabled) {
+  background: rgba(90, 69, 69, 0.12);
+  color: var(--ink);
+}
+
+.dialog-btn-primary {
+  background: linear-gradient(135deg, #ff8fa5, #ffb382);
+  color: #fff;
+  box-shadow: 0 14px 28px -14px rgba(244, 123, 146, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+.dialog-btn-danger {
+  background: linear-gradient(135deg, #ff7f95, #ff9c7e);
+  color: #fff;
+  box-shadow: 0 14px 28px -14px rgba(240, 103, 125, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
