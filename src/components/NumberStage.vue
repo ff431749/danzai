@@ -5,35 +5,66 @@ import gsap from 'gsap'
 type StagePhase = 'idle' | 'spinning' | 'landed'
 
 const props = defineProps<{
-  value: number | string
+  values: number[]
   phase: StagePhase
   roundNumber: number
   isExhausted: boolean
 }>()
 
-const numberRef = useTemplateRef<HTMLElement>('number')
+const numberListRef = useTemplateRef<HTMLElement>('numberList')
 const haloRef = useTemplateRef<HTMLElement>('halo')
 
+const layout = computed(() => {
+  const count = props.values.length
+  if (count <= 1) return 'single'
+  if (count === 2) return 'duo'
+  if (count === 3) return 'trio'
+  if (count === 4) return 'quad'
+  if (count <= 6) return 'six'
+  return 'many'
+})
+
 const eyebrow = computed(() => {
-  if (props.phase === 'spinning') return '幸运号码抽取中'
-  if (props.phase === 'landed') return `第 ${props.roundNumber} 位幸运号码`
+  if (props.phase === 'spinning') {
+    return props.values.length > 1 ? `正在抽取 ${props.values.length} 个幸运号码` : '幸运号码抽取中'
+  }
+  if (props.phase === 'landed') {
+    if (props.values.length > 1) return `第 ${props.roundNumber} 轮 · 抽出 ${props.values.length} 个号码`
+    return `第 ${props.roundNumber} 位幸运号码`
+  }
   return props.isExhausted ? '号码已全部抽完' : '准备好了吗'
 })
 
 const hint = computed(() => {
-  if (props.phase === 'spinning') return '号码正在飞速旋转，即将揭晓…'
-  if (props.phase === 'landed') return `恭喜 ${props.value} 号，好运正在靠近你`
-  return props.isExhausted ? '所有号码都已经找到主人啦' : '点击下方按钮，抽出第一位幸运号码'
+  if (props.phase === 'spinning') {
+    return props.values.length > 1 ? '号码正在飞速旋转，即将同步揭晓…' : '号码正在飞速旋转，即将揭晓…'
+  }
+  if (props.phase === 'landed') {
+    const nums = props.values
+    if (nums.length === 0) return ''
+    if (nums.length <= 3) return `恭喜 ${nums.join('、')} 号，好运正在靠近你`
+    return `恭喜 ${nums.slice(0, 3).join('、')} 等 ${nums.length} 个号码，好运正在靠近你`
+  }
+  return props.isExhausted ? '所有号码都已经找到主人啦' : '点击下方按钮，抽出幸运号码'
 })
 
 function playLanding() {
-  const numberEl = numberRef.value
-  if (numberEl) {
-    gsap.killTweensOf(numberEl)
+  const listEl = numberListRef.value
+  const chips = listEl ? Array.from(listEl.querySelectorAll<HTMLElement>('.number-chip')) : []
+  if (chips.length > 0) {
+    gsap.killTweensOf(chips)
     gsap.fromTo(
-      numberEl,
-      { scale: 0.35, rotate: -10, opacity: 0, y: 24 },
-      { scale: 1, rotate: 0, opacity: 1, y: 0, duration: 1.05, ease: 'elastic.out(1, 0.5)' }
+      chips,
+      { scale: 0.3, rotate: -8, opacity: 0, y: 26 },
+      {
+        scale: 1,
+        rotate: 0,
+        opacity: 1,
+        y: 0,
+        duration: 0.95,
+        ease: 'elastic.out(1, 0.5)',
+        stagger: 0.09
+      }
     )
   }
   const haloEl = haloRef.value
@@ -65,8 +96,19 @@ watch(
         <span class="stage-eyebrow">{{ eyebrow }}</span>
       </div>
 
-      <div class="stage-number-wrap" aria-live="polite">
-        <span ref="number" class="stage-number">{{ value }}</span>
+      <div class="stage-number-wrap" :class="`layout-${layout}`" aria-live="polite">
+        <div ref="numberList" class="number-grid">
+          <template v-if="values.length === 0">
+            <span class="number-chip">
+              <span class="stage-number">?</span>
+            </span>
+          </template>
+          <template v-else>
+            <span v-for="(value, index) in values" :key="index" class="number-chip">
+              <span class="stage-number">{{ value }}</span>
+            </span>
+          </template>
+        </div>
       </div>
 
       <p class="stage-hint">{{ hint }}</p>
@@ -98,7 +140,7 @@ watch(
   align-items: center;
   justify-content: center;
   gap: clamp(6px, 1.4vh, 16px);
-  padding: clamp(24px, 3vh, 38px) clamp(20px, 2vw, 34px);
+  padding: clamp(24px, 3vh, 38px) clamp(16px, 1.6vw, 28px);
   border-radius: clamp(28px, 2.4vw, 40px);
   background: radial-gradient(circle at 12% 12%, rgba(255, 190, 200, 0.38), transparent 36%),
     radial-gradient(circle at 88% 88%, rgba(255, 222, 162, 0.42), transparent 38%),
@@ -200,17 +242,78 @@ watch(
 .stage-number-wrap {
   position: relative;
   z-index: 2;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: clamp(140px, 21vh, 240px);
+  padding: 0 4px;
+}
+
+.number-grid {
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 0.9vw, 16px);
+  width: 100%;
+  max-width: 100%;
+}
+
+.layout-single .number-grid {
+  grid-template-columns: minmax(0, auto);
+}
+
+.layout-duo .number-grid {
+  grid-template-columns: repeat(2, max-content);
+}
+
+.layout-trio .number-grid {
+  grid-template-columns: repeat(3, max-content);
+}
+
+.layout-quad .number-grid {
+  grid-template-columns: repeat(2, max-content);
+}
+
+.layout-six .number-grid {
+  grid-template-columns: repeat(3, max-content);
+}
+
+.layout-many .number-grid {
+  grid-template-columns: repeat(5, max-content);
+  gap: clamp(6px, 0.6vw, 12px);
+}
+
+.number-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  min-width: 0;
+  will-change: transform;
+}
+
+.layout-duo .number-chip,
+.layout-trio .number-chip,
+.layout-quad .number-chip,
+.layout-six .number-chip,
+.layout-many .number-chip {
+  padding: 0.16em 0.22em 0.1em;
+  border-radius: clamp(16px, 1.5vw, 26px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 245, 235, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 18px 32px -22px rgba(190, 116, 108, 0.55), inset 0 1px 0 #fff;
+}
+
+.layout-many .number-chip {
+  padding: 0.12em 0.16em 0.08em;
+  border-radius: clamp(12px, 1.1vw, 18px);
 }
 
 .stage-number {
   display: inline-block;
-  padding: 0 0.08em;
+  padding: 0 0.04em;
   font-family: var(--font-display);
-  font-size: clamp(116px, 13.5vw, 248px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -224,6 +327,30 @@ watch(
   will-change: transform;
 }
 
+.layout-single .stage-number {
+  font-size: clamp(116px, 13.5vw, 248px);
+}
+
+.layout-duo .stage-number {
+  font-size: clamp(88px, 9vw, 172px);
+}
+
+.layout-trio .stage-number {
+  font-size: clamp(64px, 6.6vw, 126px);
+}
+
+.layout-quad .stage-number {
+  font-size: clamp(72px, 7.4vw, 140px);
+}
+
+.layout-six .stage-number {
+  font-size: clamp(50px, 5.2vw, 100px);
+}
+
+.layout-many .stage-number {
+  font-size: clamp(36px, 3.8vw, 76px);
+}
+
 .stage.is-idle .stage-number {
   background: linear-gradient(135deg, #ffb7c2 0%, #ffcfae 55%, #ffe0a8 100%);
   -webkit-background-clip: text;
@@ -232,7 +359,10 @@ watch(
 }
 
 .stage.is-spinning .stage-number {
-  filter: blur(1.4px) drop-shadow(0 18px 30px rgba(255, 140, 140, 0.26));
+  filter: blur(1.2px) drop-shadow(0 18px 30px rgba(255, 140, 140, 0.26));
+}
+
+.stage.is-spinning .number-chip {
   animation: number-jitter 0.16s linear infinite;
 }
 
@@ -250,6 +380,7 @@ watch(
 .stage-hint {
   position: relative;
   z-index: 2;
+  max-width: 100%;
   font-size: clamp(14px, 1.12vw, 20px);
   line-height: 1.7;
   letter-spacing: 0.08em;

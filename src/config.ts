@@ -13,6 +13,12 @@ import baby12 from '@/assets/photos/baby-12.jpg'
 import baby13 from '@/assets/photos/baby-13.jpg'
 import baby14 from '@/assets/photos/baby-14.jpg'
 import baby15 from '@/assets/photos/baby-15.jpg'
+import baby16 from '@/assets/photos/baby-16.jpg'
+import baby17 from '@/assets/photos/baby-17.jpg'
+import baby18 from '@/assets/photos/baby-18.jpg'
+import baby19 from '@/assets/photos/baby-19.jpg'
+import baby20 from '@/assets/photos/baby-20.jpg'
+import baby21 from '@/assets/photos/baby-21.jpg'
 import musicSrc from '@/assets/music/lullaby.wav'
 
 export interface ShowcasePhoto {
@@ -24,6 +30,7 @@ export interface ShowcaseConfig {
   kicker: string
   greeting: string
   babyName: string
+  heroName: string
   title: string
   quote: string
   dateText: string
@@ -40,6 +47,7 @@ export const showcaseConfig: ShowcaseConfig = {
   kicker: '100 DAYS CELEBRATION',
   greeting: '你好呀，',
   babyName: '小蛋仔',
+  heroName: '曹夏霖',
   title: '百天快乐',
   quote: '一百个日夜的陪伴，感谢每一次温暖的相遇',
   dateText: '2026 · 冬 · 百天宴',
@@ -58,7 +66,13 @@ export const showcaseConfig: ShowcaseConfig = {
     { src: baby12, caption: '苹果堆里的小团子' },
     { src: baby13, caption: '苹果红彤彤，宝宝软乎乎' },
     { src: baby14, caption: '笑一个，甜到心里去' },
-    { src: baby15, caption: '咦，这颗苹果能吃吗' }
+    { src: baby15, caption: '咦，这颗苹果能吃吗' },
+    { src: baby16, caption: '蓝头巾一戴，我是小小画家' },
+    { src: baby17, caption: '托着小脸，在想什么呢' },
+    { src: baby18, caption: '小拳头一举，宣布我最可爱' },
+    { src: baby19, caption: '打个盹儿，也不忘举手' },
+    { src: baby20, caption: '珍珠旁的小睡美人' },
+    { src: baby21, caption: '嘘，小蛋仔睡着啦' }
   ],
   photoIntervalMs: 6500,
   music: {
@@ -75,6 +89,9 @@ export interface LotteryConfig {
   defaultMax: number
   minAllowed: number
   maxAllowed: number
+  defaultDrawCount: number
+  minDrawCount: number
+  maxDrawCount: number
   storageKey: string
   spinDurationMs: number
 }
@@ -86,6 +103,9 @@ export const lotteryConfig: LotteryConfig = {
   defaultMax: 100,
   minAllowed: 1,
   maxAllowed: 999,
+  defaultDrawCount: 1,
+  minDrawCount: 1,
+  maxDrawCount: 10,
   storageKey: 'baby-100-lottery-v1',
   spinDurationMs: 2600
 }

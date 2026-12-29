@@ -12,6 +12,7 @@ const emit = defineEmits<{
 
 const activeIndex = shallowRef(0)
 let timer: number | undefined
+const preloadedImages: HTMLImageElement[] = []
 
 const photos = computed(() => props.config.photos)
 const total = computed(() => props.config.photos.length)
@@ -20,6 +21,16 @@ const kenBurnsClass = computed(() => (activeIndex.value % 2 === 0 ? 'is-zoom-in'
 const counterText = computed(
   () => `${String(activeIndex.value + 1).padStart(2, '0')} / ${String(total.value).padStart(2, '0')}`
 )
+
+function preloadPhotos() {
+  for (const photo of props.config.photos) {
+    const image = new Image()
+    image.decoding = 'async'
+    image.src = photo.src
+    if (typeof image.decode === 'function') void image.decode().catch(() => {})
+    preloadedImages.push(image)
+  }
+}
 
 function startTimer() {
   window.clearInterval(timer)
@@ -34,7 +45,10 @@ function selectPhoto(index: number) {
   startTimer()
 }
 
-onMounted(startTimer)
+onMounted(() => {
+  preloadPhotos()
+  startTimer()
+})
 onScopeDispose(() => window.clearInterval(timer))
 </script>
 
@@ -60,7 +74,7 @@ onScopeDispose(() => window.clearInterval(timer))
         <h1 class="hero-title">
           <span class="hero-greeting">{{ config.greeting }}</span>
           <span class="hero-name">
-            {{ config.babyName }}
+            {{ config.heroName }}
             <svg class="name-spark" viewBox="0 0 48 48" aria-hidden="true">
               <path d="M24 3q4 16 19 21-15 5-19 21-4-16-19-21 15-5 19-21Z" fill="currentColor" />
             </svg>
@@ -147,6 +161,7 @@ onScopeDispose(() => window.clearInterval(timer))
                     :class="kenBurnsClass"
                     :src="currentPhoto.src"
                     :alt="currentPhoto.caption"
+                    decoding="async"
                     draggable="false"
                   />
                   <div class="photo-gloss" aria-hidden="true"></div>
@@ -251,9 +266,9 @@ onScopeDispose(() => window.clearInterval(timer))
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
   align-items: center;
-  gap: clamp(20px, 3vw, 56px);
+  gap: clamp(16px, 2.2vw, 40px);
   padding: clamp(8px, 2vh, 24px) 0 clamp(56px, 8vh, 96px);
 }
 
@@ -449,7 +464,7 @@ onScopeDispose(() => window.clearInterval(timer))
 
 .photo-window {
   position: relative;
-  height: clamp(292px, 52vh, 588px);
+  height: clamp(320px, min(62vh, 46vw), 700px);
   aspect-ratio: 4 / 5;
   border-radius: clamp(16px, 1.4vw, 24px);
   overflow: hidden;
@@ -516,7 +531,7 @@ onScopeDispose(() => window.clearInterval(timer))
 
 .caption-text {
   font-family: var(--font-display);
-  font-size: clamp(14px, 1.05vw, 19px);
+  font-size: clamp(15px, 1.1vw, 20px);
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--ink);
@@ -536,10 +551,10 @@ onScopeDispose(() => window.clearInterval(timer))
 
 .deco-balloons {
   position: absolute;
-  top: -58px;
-  left: -56px;
+  top: -62px;
+  left: -60px;
   z-index: 4;
-  width: clamp(112px, 9.6vw, 176px);
+  width: clamp(120px, 10.2vw, 190px);
   height: auto;
   filter: drop-shadow(0 18px 22px rgba(164, 98, 88, 0.18));
   animation: balloon-bob 7s ease-in-out infinite alternate;
@@ -547,10 +562,10 @@ onScopeDispose(() => window.clearInterval(timer))
 
 .deco-cloud {
   position: absolute;
-  right: -52px;
+  right: -56px;
   bottom: -10px;
   z-index: 4;
-  width: clamp(112px, 10.4vw, 184px);
+  width: clamp(120px, 11vw, 196px);
   opacity: 0.92;
   filter: drop-shadow(0 14px 20px rgba(140, 120, 140, 0.12));
   animation: cloud-drift 9s ease-in-out infinite alternate;
@@ -558,14 +573,14 @@ onScopeDispose(() => window.clearInterval(timer))
 
 .deco-sticker {
   position: absolute;
-  top: -32px;
-  right: -34px;
+  top: -34px;
+  right: -38px;
   z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: clamp(74px, 6.2vw, 106px);
+  width: clamp(78px, 6.6vw, 112px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: linear-gradient(140deg, #ffe29a, #ffb98e);
@@ -623,12 +638,12 @@ onScopeDispose(() => window.clearInterval(timer))
 .lottery-entry {
   position: absolute;
   right: clamp(36px, 4.4vw, 72px);
-  bottom: clamp(30px, 4.6vh, 52px);
+  bottom: clamp(22px, 3.6vh, 44px);
   z-index: 30;
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  height: clamp(74px, 8.4vh, 88px);
+  height: clamp(68px, 8vh, 84px);
   padding: 10px clamp(22px, 1.8vw, 30px) 10px 12px;
   border-radius: 999px;
   border: 3px solid rgba(255, 255, 255, 0.92);
@@ -673,7 +688,7 @@ onScopeDispose(() => window.clearInterval(timer))
 .entry-icon {
   display: grid;
   place-items: center;
-  width: clamp(48px, 4.4vw, 58px);
+  width: clamp(44px, 4vw, 54px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.24);
@@ -697,7 +712,7 @@ onScopeDispose(() => window.clearInterval(timer))
 
 .entry-title {
   font-family: var(--font-display);
-  font-size: clamp(26px, 2vw, 32px);
+  font-size: clamp(24px, 1.9vw, 30px);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-shadow: 0 2px 10px rgba(200, 90, 100, 0.25);

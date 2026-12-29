@@ -18,18 +18,21 @@ const emit = defineEmits<{
 }>()
 
 const lottery = useLottery(props.config)
-const { min, max, drawn, currentNumber, remainingNumbers, totalCount, drawnCount, isExhausted } = lottery
+const { min, max, drawCount, rounds, drawn, currentNumbers, remainingNumbers, totalCount, drawnCount, isExhausted } =
+  lottery
 
 const isSpinning = shallowRef(false)
-const displayValue = shallowRef<number | string>(currentNumber.value ?? '?')
+const displayValues = shallowRef<number[]>([...currentNumbers.value])
 const showResetConfirm = shallowRef(false)
 const showSettings = shallowRef(false)
 
 const phase = computed<'idle' | 'spinning' | 'landed'>(() => {
   if (isSpinning.value) return 'spinning'
-  return currentNumber.value === null ? 'idle' : 'landed'
+  return rounds.value.length === 0 ? 'idle' : 'landed'
 })
 
+const latestNumbers = computed(() => new Set(currentNumbers.value))
+const roundCount = computed(() => rounds.value.length)
 const isDialogOpen = computed(() => showResetConfirm.value || showSettings.value)
 
 const drawButtonLabel = computed(() => {
@@ -45,8 +48,8 @@ const resetMessage = computed(
 const selectedListRef = useTemplateRef<HTMLElement>('selectedList')
 let spinTimeline: gsap.core.Timeline | null = null
 
-watch(currentNumber, (value) => {
-  if (!isSpinning.value) displayValue.value = value ?? '?'
+watch(currentNumbers, (numbers) => {
+  if (!isSpinning.value) displayValues.value = [...numbers]
 })
 
 watch(drawnCount, async () => {
@@ -55,18 +58,34 @@ watch(drawnCount, async () => {
   if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
 })
 
+function pickRollValues(source: number[], count: number): number[] {
+  const pool = [...source]
+  const take = Math.min(count, pool.length)
+  const result: number[] = []
+  for (let i = 0; i < take; i++) {
+    const j = i + Math.floor(Math.random() * (pool.length - i))
+    const tmp = pool[i]
+    pool[i] = pool[j]
+    pool[j] = tmp
+    result.push(pool[i])
+  }
+  return result
+}
+
 function startDraw() {
   if (isSpinning.value || isExhausted.value || isDialogOpen.value) return
-  const finalNumber = lottery.pickNextNumber()
-  if (finalNumber === null) return
+  const finalNumbers = lottery.pickNextNumbers(drawCount.value)
+  if (finalNumbers.length === 0) return
 
+  const count = finalNumbers.length
   const pool = remainingNumbers.value
-  const others = pool.filter((number) => number !== finalNumber)
-  const rollCandidates = others.length > 0 ? others : pool
+  const finals = new Set(finalNumbers)
+  const others = pool.filter((number) => !finals.has(number))
+  const rollPool = others.length >= count ? others : pool
   const duration = props.config.spinDurationMs
 
   isSpinning.value = true
-  displayValue.value = rollCandidates[Math.floor(Math.random() * rollCandidates.length)] ?? finalNumber
+  displayValues.value = pickRollValues(rollPool, count)
 
   const tickTimes: number[] = []
   let cursor = 0
@@ -81,7 +100,7 @@ function startDraw() {
   for (const at of tickTimes) {
     timeline.call(
       () => {
-        displayValue.value = rollCandidates[Math.floor(Math.random() * rollCandidates.length)] ?? finalNumber
+        displayValues.value = pickRollValues(rollPool, count)
       },
       [],
       at / 1000
@@ -90,8 +109,8 @@ function startDraw() {
   timeline.call(
     () => {
       spinTimeline = null
-      displayValue.value = finalNumber
-      lottery.commitDrawn(finalNumber)
+      displayValues.value = [...finalNumbers]
+      lottery.commitRound(finalNumbers)
       isSpinning.value = false
       playRevealChime()
       celebrate()
@@ -104,7 +123,7 @@ function startDraw() {
 
 function handleUndo() {
   if (isSpinning.value || isDialogOpen.value) return
-  lottery.undo()
+  lottery.undoRound()
 }
 
 function requestReset() {
@@ -130,9 +149,9 @@ function closeSettings() {
   showSettings.value = false
 }
 
-function applySettings(nextMin: number, nextMax: number) {
+function applySettings(nextMin: number, nextMax: number, nextDrawCount: number) {
   showSettings.value = false
-  lottery.applyRange(nextMin, nextMax)
+  lottery.applySettings(nextMin, nextMax, nextDrawCount)
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -209,7 +228,7 @@ onScopeDispose(() => {
               v-for="(number, index) in drawn"
               :key="number"
               class="selected-chip"
-              :class="{ 'is-latest': index === drawn.length - 1 }"
+              :class="{ 'is-latest': latestNumbers.has(number) }"
             >
               <span class="chip-index">{{ String(index + 1).padStart(2, '0') }}</span>
               <span class="chip-number">{{ number }}</span>
@@ -220,9 +239,9 @@ onScopeDispose(() => {
 
       <div class="lottery-center">
         <NumberStage
-          :value="displayValue"
+          :values="displayValues"
           :phase="phase"
-          :round-number="drawnCount"
+          :round-number="roundCount"
           :is-exhausted="isExhausted"
         />
 
@@ -232,7 +251,7 @@ onScopeDispose(() => {
               type="button"
               class="tool-btn"
               :disabled="drawnCount === 0 || isSpinning"
-              title="撤销刚才抽到的号码（Ctrl + Z）"
+              title="撤销上一轮抽中的号码（Ctrl + Z）"
               @click="handleUndo"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -289,7 +308,7 @@ onScopeDispose(() => {
           <p class="toolbar-hint">
             <template v-if="isExhausted">所有号码已抽完，可点击「重置」或调整设置重新开始</template>
             <template v-else-if="drawnCount > 0">
-              刚才抽到的号码可撤销 · 按 <kbd>Ctrl</kbd> + <kbd>Z</kbd> 撤销
+              上次抽中的号码可撤销 · 按 <kbd>Ctrl</kbd> + <kbd>Z</kbd> 撤销
             </template>
             <template v-else>按 <kbd>空格</kbd> 也可以开始抽奖</template>
           </p>
@@ -333,8 +352,11 @@ onScopeDispose(() => {
       :open="showSettings"
       :min="min"
       :max="max"
+      :draw-count="drawCount"
       :min-allowed="config.minAllowed"
       :max-allowed="config.maxAllowed"
+      :min-draw-count="config.minDrawCount"
+      :max-draw-count="config.maxDrawCount"
       :drawn-count="drawnCount"
       @apply="applySettings"
       @cancel="closeSettings"
