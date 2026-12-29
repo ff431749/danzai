@@ -12,7 +12,10 @@ const emit = defineEmits<{
 
 const activeIndex = shallowRef(0)
 let timer: number | undefined
-const preloadedImages: HTMLImageElement[] = []
+let idleHandle: number | undefined
+let preloadCursor = 2
+let preloadStarted = false
+const preloadedImages: Array<HTMLImageElement | undefined> = []
 
 const photos = computed(() => props.config.photos)
 const total = computed(() => props.config.photos.length)
@@ -22,14 +25,38 @@ const counterText = computed(
   () => `${String(activeIndex.value + 1).padStart(2, '0')} / ${String(total.value).padStart(2, '0')}`
 )
 
-function preloadPhotos() {
-  for (const photo of props.config.photos) {
-    const image = new Image()
-    image.decoding = 'async'
-    image.src = photo.src
-    if (typeof image.decode === 'function') void image.decode().catch(() => {})
-    preloadedImages.push(image)
+function ensurePhoto(index: number) {
+  const photo = props.config.photos[index]
+  if (!photo || preloadedImages[index]) return
+  const image = new Image()
+  image.decoding = 'async'
+  image.src = photo.src
+  preloadedImages[index] = image
+}
+
+function pumpPreload(deadline?: IdleDeadline) {
+  while (preloadCursor < props.config.photos.length) {
+    if (deadline && !deadline.didTimeout && deadline.timeRemaining() < 4) break
+    ensurePhoto(preloadCursor)
+    preloadCursor += 1
   }
+  if (preloadCursor < props.config.photos.length) schedulePreload()
+}
+
+function schedulePreload() {
+  if (typeof window.requestIdleCallback === 'function') {
+    idleHandle = window.requestIdleCallback(pumpPreload, { timeout: 500 })
+  } else {
+    idleHandle = window.setTimeout(() => pumpPreload(), 180)
+  }
+}
+
+/** 首张照片（LCP）加载完成后再开始预加载：先下一张，其余利用空闲时间逐张加载 */
+function startPreload() {
+  if (preloadStarted) return
+  preloadStarted = true
+  ensurePhoto(1)
+  schedulePreload()
 }
 
 function startTimer() {
@@ -46,10 +73,15 @@ function selectPhoto(index: number) {
 }
 
 onMounted(() => {
-  preloadPhotos()
   startTimer()
 })
-onScopeDispose(() => window.clearInterval(timer))
+onScopeDispose(() => {
+  window.clearInterval(timer)
+  if (idleHandle !== undefined) {
+    if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle)
+    else window.clearTimeout(idleHandle)
+  }
+})
 </script>
 
 <template>
@@ -162,7 +194,9 @@ onScopeDispose(() => window.clearInterval(timer))
                     :src="currentPhoto.src"
                     :alt="currentPhoto.caption"
                     decoding="async"
+                    fetchpriority="high"
                     draggable="false"
+                    @load="startPreload"
                   />
                   <div class="photo-gloss" aria-hidden="true"></div>
                 </div>
@@ -236,7 +270,6 @@ onScopeDispose(() => window.clearInterval(timer))
   border-radius: 999px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(14px);
   box-shadow: var(--shadow-soft);
   font-size: 12px;
   font-weight: 700;
@@ -679,8 +712,7 @@ onScopeDispose(() => window.clearInterval(timer))
   inset: -22px;
   z-index: -2;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 158, 170, 0.5), rgba(255, 158, 170, 0) 70%);
-  filter: blur(16px);
+  background: radial-gradient(circle, rgba(255, 158, 170, 0.5), rgba(255, 158, 170, 0) 68%);
   animation: halo-breathe 3.4s ease-in-out infinite;
   pointer-events: none;
 }

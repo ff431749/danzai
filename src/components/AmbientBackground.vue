@@ -25,6 +25,54 @@ let width = 0
 let height = 0
 let lastTime = 0
 
+// 粒子精灵缓存：把渐变/星形预渲染成小画布，每帧只做 drawImage，避免逐帧创建渐变与路径
+const spriteCache = new Map<string, HTMLCanvasElement>()
+
+function createSprite(key: string, size: number, draw: (sctx: CanvasRenderingContext2D, size: number) => void) {
+  const cached = spriteCache.get(key)
+  if (cached) return cached
+  const sprite = document.createElement('canvas')
+  sprite.width = size
+  sprite.height = size
+  const sctx = sprite.getContext('2d')
+  if (sctx) draw(sctx, size)
+  spriteCache.set(key, sprite)
+  return sprite
+}
+
+function getBokehSprite(color: string) {
+  return createSprite(`bokeh:${color}`, 128, (sctx, size) => {
+    const half = size / 2
+    const gradient = sctx.createRadialGradient(half, half, 0, half, half, half)
+    gradient.addColorStop(0, `rgba(${color}, 1)`)
+    gradient.addColorStop(0.55, `rgba(${color}, 0.55)`)
+    gradient.addColorStop(1, `rgba(${color}, 0)`)
+    sctx.fillStyle = gradient
+    sctx.fillRect(0, 0, size, size)
+  })
+}
+
+function getStarSprite(color: string) {
+  return createSprite(`star:${color}`, 64, (sctx, size) => {
+    const r = size / 2 - 2
+    sctx.translate(size / 2, size / 2)
+    sctx.fillStyle = `rgb(${color})`
+    sctx.beginPath()
+    sctx.moveTo(0, -r)
+    sctx.quadraticCurveTo(r * 0.18, -r * 0.18, r, 0)
+    sctx.quadraticCurveTo(r * 0.18, r * 0.18, 0, r)
+    sctx.quadraticCurveTo(-r * 0.18, r * 0.18, -r, 0)
+    sctx.quadraticCurveTo(-r * 0.18, -r * 0.18, 0, -r)
+    sctx.fill()
+  })
+}
+
+let reduceMotionQuery: MediaQueryList | null = null
+function prefersReducedMotion() {
+  if (!reduceMotionQuery) reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  return reduceMotionQuery.matches
+}
+
 function createParticle(randomY: boolean): Particle {
   const kind: Particle['kind'] = Math.random() < 0.3 ? 'star' : 'bokeh'
   const originX = Math.random() * width
@@ -51,7 +99,8 @@ function rebuildParticles() {
 function resize() {
   const canvas = canvasRef.value
   if (!canvas) return
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  // 背景是柔和光斑，封顶 1.5x 分辨率即可，显著降低填充与合成开销
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
   width = window.innerWidth
   height = window.innerHeight
   canvas.width = Math.round(width * dpr)
@@ -61,42 +110,12 @@ function resize() {
   rebuildParticles()
 }
 
-function drawStar(particle: Particle) {
-  if (!ctx) return
-  const { x, y, radius: r, color, alpha } = particle
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.globalAlpha = alpha
-  ctx.fillStyle = `rgb(${color})`
-  ctx.beginPath()
-  ctx.moveTo(0, -r)
-  ctx.quadraticCurveTo(r * 0.18, -r * 0.18, r, 0)
-  ctx.quadraticCurveTo(r * 0.18, r * 0.18, 0, r)
-  ctx.quadraticCurveTo(-r * 0.18, r * 0.18, -r, 0)
-  ctx.quadraticCurveTo(-r * 0.18, -r * 0.18, 0, -r)
-  ctx.fill()
-  ctx.restore()
-}
-
-function drawBokeh(particle: Particle) {
-  if (!ctx) return
-  const { x, y, radius: r, color, alpha } = particle
-  const gradient = ctx.createRadialGradient(x, y, 0, x, y, r)
-  gradient.addColorStop(0, `rgba(${color}, ${alpha})`)
-  gradient.addColorStop(0.55, `rgba(${color}, ${alpha * 0.55})`)
-  gradient.addColorStop(1, `rgba(${color}, 0)`)
-  ctx.fillStyle = gradient
-  ctx.beginPath()
-  ctx.arc(x, y, r, 0, Math.PI * 2)
-  ctx.fill()
-}
-
 function render(time: number) {
   const delta = lastTime === 0 ? 0 : Math.min((time - lastTime) / 1000, 0.05)
   lastTime = time
   if (!ctx) return
   ctx.clearRect(0, 0, width, height)
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduceMotion = prefersReducedMotion()
   for (const particle of particles) {
     if (!reduceMotion) {
       particle.y -= particle.speed * delta
@@ -105,13 +124,16 @@ function render(time: number) {
         Object.assign(particle, createParticle(false))
       }
     }
-    if (particle.kind === 'star') {
-      const twinkle = reduceMotion ? 1 : 0.7 + 0.3 * Math.sin(time * 0.002 + particle.phase)
-      drawStar({ ...particle, alpha: particle.alpha * twinkle })
-    } else {
-      drawBokeh(particle)
-    }
+    const r = particle.radius
+    const alpha =
+      particle.kind === 'star'
+        ? particle.alpha * (reduceMotion ? 1 : 0.7 + 0.3 * Math.sin(time * 0.002 + particle.phase))
+        : particle.alpha
+    const sprite = particle.kind === 'star' ? getStarSprite(particle.color) : getBokehSprite(particle.color)
+    ctx.globalAlpha = alpha
+    ctx.drawImage(sprite, particle.x - r, particle.y - r, r * 2, r * 2)
   }
+  ctx.globalAlpha = 1
 }
 
 function loop(time: number) {
@@ -155,7 +177,6 @@ onScopeDispose(() => {
 .ambient-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
   opacity: 0.55;
   will-change: transform;
 }

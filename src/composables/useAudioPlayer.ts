@@ -20,10 +20,12 @@ export function useAudioPlayer(options: UseAudioPlayerOptions): AudioPlayer {
   const isPlaying = shallowRef(false)
   const isBlocked = shallowRef(false)
 
-  const audio = new Audio(options.src)
+  const audio = new Audio()
   audio.loop = true
-  audio.preload = 'auto'
+  // 不预加载音频：等首屏渲染完成后再按需加载，避免大音频拖慢 LCP
+  audio.preload = 'none'
   audio.volume = targetVolume
+  audio.src = options.src
 
   let userPaused = false
   let fadeTween: gsap.core.Tween | null = null

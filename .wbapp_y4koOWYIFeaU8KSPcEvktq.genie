@@ -1,0 +1,5 @@
+appId: wbapp_y4koOWYIFeaU8KSPcEvktq
+name: 宝宝百天宴抽奖
+localDir: D:\生活\抽奖\dist
+appType: web
+entryHtml: index.html

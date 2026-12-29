@@ -83,7 +83,6 @@ const musicButtonTitle = computed(() => {
   border-radius: 999px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
   box-shadow: var(--shadow-soft);
   color: var(--ink-soft);
   font-size: 14px;
@@ -158,10 +157,21 @@ const musicButtonTitle = computed(() => {
 
 .music-btn.is-blocked {
   color: var(--pink-deep);
-  animation: blocked-pulse 1.9s ease-in-out infinite;
+}
+
+/* 用 transform/opacity 的伪元素圆环替代 box-shadow 动画，避免每帧重绘 */
+.music-btn.is-blocked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgba(244, 123, 146, 0.5);
+  pointer-events: none;
+  animation: blocked-ring 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .music-label {
+  min-width: 6.3em;
   white-space: nowrap;
 }
 
@@ -173,7 +183,6 @@ const musicButtonTitle = computed(() => {
   border-radius: 50%;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
   box-shadow: var(--shadow-soft);
   color: var(--ink-soft);
   transition: transform 0.3s var(--ease-out-soft), background 0.3s, color 0.3s, box-shadow 0.3s;
@@ -210,13 +219,15 @@ const musicButtonTitle = computed(() => {
   }
 }
 
-@keyframes blocked-pulse {
-  0%,
-  100% {
-    box-shadow: var(--shadow-soft), 0 0 0 0 rgba(244, 123, 146, 0.34);
+@keyframes blocked-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
   }
-  50% {
-    box-shadow: var(--shadow-soft), 0 0 0 8px rgba(244, 123, 146, 0);
+  70%,
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
   }
 }
 

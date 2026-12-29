@@ -51,11 +51,24 @@ function unlockAudio(event: Event) {
   if (isBlocked.value) void tryAutoplay()
 }
 
+function scheduleAutoplay() {
+  // 等首屏照片等关键资源加载完成后再启动音乐，避免 8MB 音频与首屏抢带宽/主线程
+  const run = () => {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => void tryAutoplay(), { timeout: 1200 })
+    } else {
+      window.setTimeout(() => void tryAutoplay(), 200)
+    }
+  }
+  if (document.readyState === 'complete') run()
+  else window.addEventListener('load', run, { once: true })
+}
+
 onMounted(() => {
   document.title = `${showcaseConfig.babyName}的百天宴`
-  void tryAutoplay()
+  scheduleAutoplay()
   window.addEventListener('keydown', handleKeydown)
-  window.addEventListener('pointerdown', unlockAudio)
+  window.addEventListener('pointerdown', unlockAudio, { passive: true })
 })
 
 onScopeDispose(() => {
@@ -117,9 +130,8 @@ onScopeDispose(() => {
 .to-lottery-leave-active,
 .to-showcase-enter-active,
 .to-showcase-leave-active {
-  transition: opacity 0.7s cubic-bezier(0.22, 0.8, 0.3, 1), transform 0.7s cubic-bezier(0.22, 0.8, 0.3, 1),
-    filter 0.7s ease;
-  will-change: transform, opacity, filter;
+  transition: opacity 0.7s cubic-bezier(0.22, 0.8, 0.3, 1), transform 0.7s cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: transform, opacity;
 }
 
 .to-lottery-enter-active {
@@ -129,24 +141,20 @@ onScopeDispose(() => {
 .to-lottery-enter-from {
   opacity: 0;
   transform: scale(0.66) translate(8%, 12%);
-  filter: blur(14px);
 }
 
 .to-lottery-leave-to {
   opacity: 0;
   transform: scale(1.08) translate(-2%, -1%);
-  filter: blur(12px);
 }
 
 .to-showcase-enter-from {
   opacity: 0;
   transform: scale(0.92);
-  filter: blur(10px);
 }
 
 .to-showcase-leave-to {
   opacity: 0;
   transform: scale(0.64) translate(10%, 14%);
-  filter: blur(14px);
 }
 </style>
