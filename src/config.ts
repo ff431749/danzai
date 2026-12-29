@@ -19,6 +19,12 @@ import baby18 from '@/assets/photos/baby-18.jpg'
 import baby19 from '@/assets/photos/baby-19.jpg'
 import baby20 from '@/assets/photos/baby-20.jpg'
 import baby21 from '@/assets/photos/baby-21.jpg'
+import baby22 from '@/assets/photos/baby-22.jpg'
+import baby23 from '@/assets/photos/baby-23.jpg'
+import baby24 from '@/assets/photos/baby-24.jpg'
+import baby25 from '@/assets/photos/baby-25.jpg'
+import baby26 from '@/assets/photos/baby-26.jpg'
+import baby27 from '@/assets/photos/baby-27.jpg'
 import musicSrc from '@/assets/music/lullaby.wav'
 
 export interface ShowcasePhoto {
@@ -72,7 +78,13 @@ export const showcaseConfig: ShowcaseConfig = {
     { src: baby18, caption: '小拳头一举，宣布我最可爱' },
     { src: baby19, caption: '打个盹儿，也不忘举手' },
     { src: baby20, caption: '珍珠旁的小睡美人' },
-    { src: baby21, caption: '嘘，小蛋仔睡着啦' }
+    { src: baby21, caption: '嘘，小蛋仔睡着啦' },
+    { src: baby22, caption: '潜入水底，和小鱼握个手' },
+    { src: baby23, caption: '嘘——轻轻碰一碰小金鱼' },
+    { src: baby24, caption: '草莓头巾的小美人鱼' },
+    { src: baby25, caption: '和汤姆猫一起听歌的小老鼠' },
+    { src: baby26, caption: '躺进音符里，做个甜甜的梦' },
+    { src: baby27, caption: '嗨，我是戴耳机的小杰瑞' }
   ],
   photoIntervalMs: 6500,
   music: {
