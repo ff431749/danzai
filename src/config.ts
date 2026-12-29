@@ -29,7 +29,7 @@ import baby28 from '@/assets/photos/baby-28.jpg'
 import baby29 from '@/assets/photos/baby-29.jpg'
 import baby30 from '@/assets/photos/baby-30.jpg'
 import baby31 from '@/assets/photos/baby-31.jpg'
-import musicSrc from '@/assets/music/lullaby.wav'
+import musicSrc from '@/assets/music/小美满.mp3'
 
 export interface ShowcasePhoto {
   src: string
