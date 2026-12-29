@@ -79,4 +79,18 @@ onScopeDispose(() => window.removeEventListener('keydown', handleKeydown, true))
   transform: translateY(18px) scale(0.94);
   opacity: 0;
 }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .modal-mask {
+    padding: 14px;
+  }
+
+  .modal-card {
+    max-height: calc(100dvh - 28px);
+    padding: 22px 18px;
+    border-radius: 26px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
 </style>

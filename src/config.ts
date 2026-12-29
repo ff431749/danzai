@@ -25,6 +25,10 @@ import baby24 from '@/assets/photos/baby-24.jpg'
 import baby25 from '@/assets/photos/baby-25.jpg'
 import baby26 from '@/assets/photos/baby-26.jpg'
 import baby27 from '@/assets/photos/baby-27.jpg'
+import baby28 from '@/assets/photos/baby-28.jpg'
+import baby29 from '@/assets/photos/baby-29.jpg'
+import baby30 from '@/assets/photos/baby-30.jpg'
+import baby31 from '@/assets/photos/baby-31.jpg'
 import musicSrc from '@/assets/music/lullaby.wav'
 
 export interface ShowcasePhoto {
@@ -84,7 +88,11 @@ export const showcaseConfig: ShowcaseConfig = {
     { src: baby24, caption: '草莓头巾的小美人鱼' },
     { src: baby25, caption: '和汤姆猫一起听歌的小老鼠' },
     { src: baby26, caption: '躺进音符里，做个甜甜的梦' },
-    { src: baby27, caption: '嗨，我是戴耳机的小杰瑞' }
+    { src: baby27, caption: '嗨，我是戴耳机的小杰瑞' },
+    { src: baby28, caption: '花丛里的小花仙子，躺在蕾丝小窝里' },
+    { src: baby29, caption: '蕾丝小帽一戴，眼睛亮晶晶' },
+    { src: baby30, caption: '花香里的小公主，甜甜地看着你' },
+    { src: baby31, caption: '闭上眼睛，梦里也是花香' }
   ],
   photoIntervalMs: 6500,
   music: {

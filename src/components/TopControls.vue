@@ -219,4 +219,38 @@ const musicButtonTitle = computed(() => {
     box-shadow: var(--shadow-soft), 0 0 0 8px rgba(244, 123, 146, 0);
   }
 }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .top-controls {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    gap: 8px;
+  }
+
+  .music-btn {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .music-icon {
+    width: 18px;
+    height: 16px;
+  }
+
+  .music-label {
+    display: none;
+  }
+
+  .fullscreen-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .fullscreen-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+}
 </style>

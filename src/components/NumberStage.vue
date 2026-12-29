@@ -469,4 +469,67 @@ watch(
     opacity: 1;
   }
 }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .stage {
+    flex: none;
+    height: clamp(290px, 46vh, 400px);
+    min-height: 290px;
+  }
+
+  .stage-card {
+    gap: 8px;
+    padding: 18px 10px 16px;
+    border-radius: 26px;
+  }
+
+  .stage-sticker {
+    display: none;
+  }
+
+  .stage-eyebrow {
+    height: 30px;
+    padding: 0 14px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+  }
+
+  .stage-number-wrap {
+    min-height: 110px;
+  }
+
+  .layout-single .stage-number {
+    font-size: clamp(92px, 33vw, 160px);
+  }
+
+  .layout-duo .stage-number {
+    font-size: clamp(62px, 23vw, 110px);
+  }
+
+  .layout-trio .stage-number {
+    font-size: clamp(46px, 17vw, 82px);
+  }
+
+  .layout-quad .stage-number {
+    font-size: clamp(50px, 18vw, 88px);
+  }
+
+  .layout-six .stage-number {
+    font-size: clamp(36px, 13vw, 64px);
+  }
+
+  .layout-many .stage-number {
+    font-size: clamp(26px, 9.5vw, 46px);
+  }
+
+  .layout-many .number-grid {
+    grid-template-columns: repeat(4, max-content);
+    gap: 6px;
+  }
+
+  .stage-hint {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+}
 </style>

@@ -895,4 +895,191 @@ onScopeDispose(() => {
     left: 130%;
   }
 }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .lottery {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .lottery-header {
+    justify-content: center;
+    height: 44px;
+    margin-bottom: 10px;
+  }
+
+  .back-btn {
+    gap: 3px;
+    height: 36px;
+    padding: 0 12px 0 8px;
+    font-size: 13px;
+  }
+
+  .back-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .lottery-kicker {
+    margin-bottom: 2px;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+  }
+
+  .lottery-title {
+    font-size: clamp(18px, 5vw, 24px);
+    letter-spacing: 0.08em;
+  }
+
+  .lottery-main {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lottery-center {
+    order: 1;
+    flex: none;
+    gap: 12px;
+  }
+
+  .selected-panel {
+    order: 2;
+  }
+
+  .pool-panel {
+    order: 3;
+  }
+
+  .panel {
+    padding: 12px 12px 14px;
+    border-radius: 22px;
+  }
+
+  .panel-head {
+    padding: 2px 2px 10px;
+  }
+
+  .panel-dot {
+    width: 8px;
+    height: 8px;
+    box-shadow: 0 0 0 3px rgba(255, 158, 170, 0.2);
+  }
+
+  .panel-title {
+    font-size: 16px;
+  }
+
+  .panel-count {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .panel-list {
+    padding: 4px 2px 2px;
+  }
+
+  .selected-panel .panel-list {
+    max-height: 196px;
+  }
+
+  .pool-panel .panel-list {
+    max-height: 180px;
+  }
+
+  .selected-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .selected-chip {
+    height: 44px;
+    border-radius: 15px;
+  }
+
+  .chip-number {
+    font-size: 17px;
+  }
+
+  .pool-grid {
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    gap: 6px;
+  }
+
+  .pool-chip {
+    height: 34px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .panel-empty {
+    gap: 6px;
+    padding: 14px 8px;
+  }
+
+  .empty-orb {
+    width: 48px;
+  }
+
+  .empty-title {
+    font-size: 14px;
+  }
+
+  .empty-text {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .toolbar {
+    gap: 8px;
+  }
+
+  .toolbar-buttons {
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .draw-btn {
+    order: -1;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    gap: 8px;
+    border-width: 2.5px;
+    font-size: 21px;
+  }
+
+  .draw-btn-icon {
+    width: 22px;
+  }
+
+  .tool-btn {
+    flex: 1;
+    gap: 5px;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .tool-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .tool-btn-icon {
+    flex: 0 0 44px;
+    width: 44px;
+    padding: 0;
+  }
+
+  .toolbar-hint {
+    display: none;
+  }
+}
 </style>

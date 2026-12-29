@@ -52,6 +52,8 @@ button {
   background: none;
   padding: 0;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button:disabled {
@@ -132,4 +134,18 @@ img {
   background: linear-gradient(135deg, #ff7f95, #ff9c7e);
   color: #fff;
   box-shadow: 0 14px 28px -14px rgba(240, 103, 125, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 860px), (max-height: 560px) {
+  html,
+  body,
+  #app {
+    height: 100dvh;
+  }
+
+  .dialog-btn {
+    height: 48px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
 }

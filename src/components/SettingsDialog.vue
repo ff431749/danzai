@@ -294,4 +294,74 @@ function submit() {
   gap: 12px;
   margin-top: 28px;
 }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .dialog-title {
+    margin-top: 6px;
+    font-size: 22px;
+  }
+
+  .dialog-desc {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .field-grid {
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .field {
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 12px;
+  }
+
+  .field-input {
+    height: 52px;
+    border-radius: 16px;
+    font-size: 24px;
+  }
+
+  .field-divider {
+    padding-bottom: 14px;
+    font-size: 18px;
+  }
+
+  .field-draw {
+    margin-top: 14px;
+  }
+
+  .field-input-count {
+    width: 92px;
+    height: 48px;
+    font-size: 22px;
+  }
+
+  .draw-count-unit {
+    font-size: 12px;
+  }
+
+  .field-error,
+  .field-tip {
+    margin-top: 10px;
+    font-size: 12px;
+  }
+
+  .field-warning,
+  .field-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+
+  .dialog-actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+}
 </style>

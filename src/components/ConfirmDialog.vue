@@ -98,4 +98,32 @@ const emit = defineEmits<{
   width: 100%;
   margin-top: 28px;
 }
+
+@media (max-width: 860px), (max-height: 560px) {
+  .confirm-icon {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 14px;
+  }
+
+  .confirm-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .confirm-title {
+    font-size: 21px;
+  }
+
+  .confirm-message {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .confirm-actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+}
 </style>
